@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "PriceHunter India — Multi-Store Compare, History & Reviews",
+  "version": "1.2.0",
+  "description": "Compare Title, Specs, Prices & Good/Bad Reviews across Amazon.in, Flipkart, Croma, Reliance Digital, Vijay Sales, Myntra & Meesho with Chart.js Price History.",
+  "permissions": ["storage", "unlimitedStorage", "tabs", "alarms", "notifications", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://*.amazon.in/*", "https://*.flipkart.com/*", "https://*.croma.com/*",
+    "https://*.reliancedigital.in/*", "https://*.vijaysales.com/*", "https://*.myntra.com/*",
+    "https://*.meesho.com/*", "https://*.ajio.com/*", "https://*.tatacliq.com/*",
+    "https://api.firecrawl.dev/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "PriceHunter India" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.amazon.in/*", "https://*.flipkart.com/*", "https://*.croma.com/*",
+        "https://*.reliancedigital.in/*", "https://*.vijaysales.com/*", "https://*.myntra.com/*",
+        "https://*.meesho.com/*", "https://*.ajio.com/*", "https://*.tatacliq.com/*"
+      ],
+      "js": ["detector.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PriceHunter India — Compare, History &amp; Reviews</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; padding: 28px 20px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 24px; color: #38bdf8; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; background: #111827; padding: 14px; border-radius: 12px; border: 1px solid #1e293b; margin-bottom: 20px; align-items: center; }
+    input, select { background: #020617; color: #f8fafc; border: 1px solid #334155; border-radius: 7px; padding: 9px 12px; font-size: 13px; }
+    input[type="text"] { flex: 1; min-width: 220px; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 7px; padding: 9px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .sec { background: #334155; } .green { background: #10b981; color: #052e16; } .del { background: #991b1b; padding: 6px 10px; }
+    table { width: 100%; border-collapse: collapse; background: #111827; border-radius: 12px; overflow: hidden; margin-bottom: 24px; border: 1px solid #1e293b; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #1e293b; font-size: 13px; vertical-align: top; }
+    th { background: #1e293b; color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr.clickable { cursor: pointer; transition: background 0.15s; }
+    tr.clickable:hover { background: #1e293b; }
+    .prod-cell { display: flex; gap: 12px; align-items: flex-start; }
+    .thumb { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px; flex-shrink: 0; }
+    .des-txt { font-size: 11.5px; color: #94a3b8; margin: 4px 0 6px; line-height: 1.4; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #1e293b; color: #38bdf8; margin-right: 4px; margin-top: 2px; }
+    .win { background: #059669; color: #fff; } .warn { background: #b45309; color: #fff; }
+    .mrp { font-size: 11px; color: #64748b; text-decoration: line-through; display: block; }
+    .wl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; cursor: pointer; }
+    .card:hover { border-color: #38bdf8; }
+    .card h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
+
+    /* Modal for Chart.js Price History + Good/Bad Reviews */
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.82); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal { width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto; background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 22px 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 12px; margin-bottom: 16px; }
+    .charts-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .chart-box { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; height: 220px; }
+    .rev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .rev-col { background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; }
+    .rev-item { border-bottom: 1px solid #1e293b; padding: 9px 0; font-size: 12px; }
+    .rev-item:last-child { border: none; }
+    @media (max-width: 780px) { .charts-row, .rev-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>PriceHunter India Dashboard <span style="font-size:12px;color:#94a3b8;font-weight:500;">(Click any row or card for Price History &amp; Real Good/Bad Reviews)</span></h1>
+      <div style="display:flex;gap:8px;"><button id="expCsvBtn" class="sec">Export CSV</button><button id="expJsonBtn" class="sec">Export JSON</button></div>
+    </div>
+
+    <div class="bar">
+      <input type="text" id="qInput" placeholder="Search product across Amazon, Flipkart, Croma, Reliance, Vijay Sales, Myntra, Meesho..." />
+      <select id="bankSel"><option value="0">Card Discount: 0%</option><option value="5">5% Cashback Card</option><option value="10">10% Bank Instant Offer</option><option value="15">15% Special Card</option></select>
+      <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="fcChk" /> Firecrawl</label>
+      <button id="searchBtn">Compare Fast</button>
+      <button id="deepScanBtn" class="green">Deep Scan Blocked (Free)</button>
+      <button id="openAllBtn" class="sec">Open Tabs</button>
+    </div>
+
+    <table>
+      <thead><tr><th>Store</th><th>Product Title, Description &amp; Variants</th><th>Price &amp; MRP</th><th>Effective Price</th><th>Actions</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+
+    <div class="top" style="margin-top:28px;">
+      <h2 style="margin:0;font-size:19px;color:#34d399;">Tracked Watchlist</h2>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label style="font-size:12px;color:#94a3b8;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="bgFcChk" /> Allow Background Firecrawl</label>
+        <button id="refreshWlBtn" class="green">Refresh All Prices</button>
+      </div>
+    </div>
+    <div id="wlGrid" class="wl-grid"></div>
+  </div>
+
+  <div id="modalBg" class="modal-bg">
+    <div class="modal">
+      <div class="modal-hdr">
+        <div>
+          <div id="mStore" style="font-size:11px;font-weight:700;color:#38bdf8;text-transform:uppercase;"></div>
+          <h2 id="mTitle" style="margin:4px 0;font-size:18px;"></h2>
+          <div id="mDes" style="font-size:12px;color:#94a3b8;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+          <button id="extHistBtn" class="sec" style="font-size:11.5px;">Check 1-Yr History ↗</button>
+          <button id="mCloseBtn" style="background:#991b1b;">Close ✕</button>
+        </div>
+      </div>
+
+      <div id="mVerdict" style="margin-bottom:12px;font-size:13px;font-weight:700;"></div>
+
+      <div class="charts-row">
+        <div class="chart-box"><canvas id="histCanvas"></canvas></div>
+        <div class="chart-box"><canvas id="revCanvas"></canvas></div>
+      </div>
+
+      <div id="revStatus" style="font-size:12px;color:#38bdf8;margin-bottom:10px;"></div>
+      <div class="rev-grid">
+        <div class="rev-col">
+          <h3 style="margin:0 0 8px;color:#34d399;font-size:14px;">👍 Good Reviews (4★ – 5★)</h3>
+          <div id="goodRevs"></div>
+        </div>
+        <div class="rev-col">
+          <h3 style="margin:0 0 8px;color:#f87171;font-size:14px;">👎 Bad Reviews (1★ – 3★)</h3>
+          <div id="badRevs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/chart.umd.min.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
